@@ -379,18 +379,19 @@ namespace RE
 		// runtimes; the feeding allocation is 0x70 bytes, not sizeof(BSImagespaceShader)
 		// == 0x1A8). Holds pointers to the rest of the SAO effect chain plus SAO/DOF
 		// Display-menu ini defaults, incl. bSAOEnable:Display into enableSAO.
-		struct SAOEffectParams
+		template <class T>
+		struct SAOEffectParamsT
 		{
-			ImageSpaceEffect* blurH;            // 00 - ISSAOBlurH (self)
-			ImageSpaceEffect* blurV;            // 08 - ISSAOBlurV
-			ImageSpaceEffect* cameraZ;          // 10 - ISSAOCameraZ
-			ImageSpaceEffect* compositeSAO;     // 18 - ISSAOCompositeSAO
-			ImageSpaceEffect* compositeFog;     // 20 - ISSAOCompositeFog
-			ImageSpaceEffect* compositeSAOFog;  // 28 - ISSAOCompositeSAOFog
-			ImageSpaceEffect* minify;           // 30 - ISMinify
-			ImageSpaceEffect* minifyContrast;   // 38 - ISMinifyContrast
-			ImageSpaceEffect* rawAO;            // 40 - ISSAORawAO
-			ImageSpaceEffect* rawAONoTemporal;  // 48 - ISSAORawAONoTemporal
+			T*            blurH;            // 00 - ISSAOBlurH (self)
+			T*            blurV;            // 08 - ISSAOBlurV
+			T*            cameraZ;          // 10 - ISSAOCameraZ
+			T*            compositeSAO;     // 18 - ISSAOCompositeSAO
+			T*            compositeFog;     // 20 - ISSAOCompositeFog
+			T*            compositeSAOFog;  // 28 - ISSAOCompositeSAOFog
+			T*            minify;           // 30 - ISMinify
+			T*            minifyContrast;   // 38 - ISMinifyContrast
+			T*            rawAO;            // 40 - ISSAORawAO
+			T*            rawAONoTemporal;  // 48 - ISSAORawAONoTemporal
 			bool              enableSAO;        // 50 - from bSAOEnable:Display (low byte of an 8-byte slot)
 			std::uint8_t      pad51[3];         // 51
 			std::uint32_t     unk54;            // 54 - always 0 at construction
@@ -398,7 +399,18 @@ namespace RE
 			std::uint64_t     unk60;            // 60 - always 0 at construction
 			std::uint64_t     unk68;            // 68 - always 0 at construction
 		};
+		// Flat Skyrim stores primary shader pointers, already adjusted from
+		// ImageSpaceEffect (AE 1.6.1170, Address Library ID 105696).
+		using SAOEffectParams = SAOEffectParamsT<BSImagespaceShader>;
+		using VR_SAOEffectParams = SAOEffectParamsT<ImageSpaceEffect>;
+		static_assert(sizeof(VR_SAOEffectParams) == 0x70);
 		static_assert(sizeof(SAOEffectParams) == 0x70);
+
+		// Verified prefix of the flat Perlin noise parameter block.
+		struct PerlinNoiseParams
+		{
+			BSImagespaceShader* shader;  // 00
+		};
 
 		struct RUNTIME_DATA
 		{
@@ -429,7 +441,7 @@ namespace RE
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISDebugSnow;                   /* 1A0, VR 1B0 */                                                                                       \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISExp;                         /* 1A8, VR 1C0 */                                                                                       \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISLightingComposite;           /* 1B0, VR 1D0 */                                                                                       \
-	NiPointer<BSImagespaceShader>       BSImagespaceShaderISPerlinNoiseCS;               /* 1B8, VR 1D8 */                                                                                       \
+	PerlinNoiseParams*                 perlinNoiseParams;                               /* 1B8 */                                                                                       \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderReflectionsRayTracing;         /* 1C0, VR 1E8 */                                                                                       \
 	SAOEffectParams*                    BSImagespaceShaderISSAOBlurH;                    /* 1C8, VR 1F0 -- see SAOEffectParams doc comment */                                                    \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISSAOBlurHCS;                  /* 1D0, VR 1F8 */                                                                                       \
@@ -483,7 +495,7 @@ namespace RE
 	VR_PERLIN_NOISE_HELPER*             perlinNoiseHelper;                               /* VR 1D8 */                                                                                            \
 	VR_PRE_TEST_HELPER*                 preTestHelper;                                   /* VR 1E0 */                                                                                            \
 	VR_REFLECTIONS_RAY_TRACING_HELPER*  reflectionsRayTracingHelper;                     /* VR 1E8 */                                                                                            \
-	SAOEffectParams*                    BSImagespaceShaderISSAOBlurH;                    /* 1C8, VR 1F0 -- see SAOEffectParams doc comment above */                                              \
+	VR_SAOEffectParams*                 BSImagespaceShaderISSAOBlurH;                    /* 1C8, VR 1F0 -- see SAOEffectParams doc comment above */                                              \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISSAOBlurHCS;                  /* 1D0, VR 1F8 */                                                                                       \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISSILComposite;                /* 1D8, VR 200 */                                                                                       \
 	NiPointer<BSImagespaceShader>       BSImagespaceShaderISSimpleColor;                 /* 1E0, VR 208 */                                                                                       \

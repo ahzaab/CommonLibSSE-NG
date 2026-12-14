@@ -5,6 +5,13 @@ namespace RE
 	template <class T>
 	class hkSmallArray
 	{
+	public:
+		[[nodiscard]] constexpr T*            data() noexcept { return _data; }
+		[[nodiscard]] constexpr const T*      data() const noexcept { return _data; }
+		[[nodiscard]] constexpr std::uint16_t size() const noexcept { return _size; }
+		[[nodiscard]] constexpr bool          empty() const noexcept { return _size == 0; }
+
+	private:
 		enum class CapacityAndFlags
 		{
 			kCapacityMask = 0x3FFF,
@@ -14,8 +21,8 @@ namespace RE
 			kForceSigned = static_cast<std::underlying_type_t<CapacityAndFlags>>(-1)
 		};
 
-		T*                                             data;              // 00
-		std::uint16_t                                  size;              // 08
+		T*                                             _data;             // 00
+		std::uint16_t                                  _size;             // 08
 		REX::TEnumSet<CapacityAndFlags, std::uint16_t> capacityAndFlags;  // 0A
 		std::uint32_t                                  pad0C;             // 0C
 	};

@@ -1850,6 +1850,7 @@ set(SOURCES
 	include/RE/N/NiDefaultAVObjectPalette.h
 	include/RE/N/NiDirectionalLight.h
 	include/RE/N/NiExtraData.h
+	include/RE/N/NiEulerRotKey.h
 	include/RE/N/NiFile.h
 	include/RE/N/NiFloatData.h
 	include/RE/N/NiFloatExtraData.h

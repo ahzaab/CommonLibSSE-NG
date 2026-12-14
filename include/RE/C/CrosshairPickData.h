@@ -4,6 +4,7 @@
 #include "RE/N/NiPoint3.h"
 #include "RE/N/NiSmartPointer.h"
 #include "REL/Relocation.h"
+#include "REL/RuntimeDataAccessors.h"
 
 namespace RE
 {
@@ -51,20 +52,33 @@ namespace RE
 #endif
 		}
 
+		struct FLAT_RUNTIME_DATA
+		{
+#define CROSSHAIR_FLAT_DATA \
+	std::uint32_t                    pad00;           /* 00 */ \
+	ObjectRefHandle                  target;          /* 04 */ \
+	ObjectRefHandle                  targetActor;     /* 08 */ \
+	ObjectRefHandle                  grabPickRef;     /* 0C */ \
+	NiPoint3                         collisionPoint;  /* 10 */ \
+	std::uint32_t                    pad1C;           /* 1C */ \
+	bhkRigidBody*                    targetCollider;  /* 20 */ \
+	NiPointer<bhkSimpleShapePhantom> pickCollider;    /* 28 */ \
+	std::uint32_t                    collisionInfo;   /* 30 */ \
+	std::uint8_t                     unk34;           /* 34 */ \
+	std::uint8_t                     unk35;           /* 35 */ \
+	std::uint16_t                    unk36;           /* 36 */
+
+			CROSSHAIR_FLAT_DATA
+		};
+		static_assert(sizeof(FLAT_RUNTIME_DATA) == 0x38);
+		static_assert(offsetof(FLAT_RUNTIME_DATA, collisionPoint) == 0x10);
+		static_assert(offsetof(FLAT_RUNTIME_DATA, targetCollider) == 0x20);
+
+		SE_ONLY_POINTER_ACCESSOR(FLAT_RUNTIME_DATA, GetFlatRuntimeData, 0x00);
+
 		// members
 #if defined(EXCLUSIVE_SKYRIM_FLAT)
-		std::uint32_t                    pad00;           // 00
-		ObjectRefHandle                  target;          // 04
-		ObjectRefHandle                  targetActor;     // 08
-		ObjectRefHandle                  grabPickRef;     // 0C
-		NiPoint3                         collisionPoint;  // 10
-		std::uint32_t                    pad1C;           // 1C
-		bhkRigidBody*                    targetCollider;  // 20
-		NiPointer<bhkSimpleShapePhantom> pickCollider;    // 28
-		std::uint32_t                    collisionInfo;   // 30
-		std::uint8_t                     unk34;           // 34
-		std::uint8_t                     unk35;           // 35
-		std::uint16_t                    unk36;           // 36
+		CROSSHAIR_FLAT_DATA
 #else
 		std::uint32_t                    pad00;                              // 00
 		ObjectRefHandle                  target[VR_DEVICE::kTotal];          // 04
@@ -85,3 +99,4 @@ namespace RE
 	};
 	STATIC_ASSERT_SIZE(CrosshairPickData, 0x38, 0x38, 0x88, 0x88);
 }
+#undef CROSSHAIR_FLAT_DATA

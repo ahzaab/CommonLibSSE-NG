@@ -37,7 +37,11 @@ namespace RE
 	std::uint8_t                      flags;            /* 128 */ \
 	std::uint32_t                     value;            /* 12C */ \
 	NiPointer<BSMasterParticleSystem> associatedObject; /* 130 */
+
+			RUNTIME_DATA_CONTENT
 		};
+		static_assert(sizeof(VALUE_NODE_RUNTIME_DATA) == 0x10);
+		static_assert(offsetof(VALUE_NODE_RUNTIME_DATA, value) == 0x04);
 
 		RUNTIME_DATA_ACCESSOR_EX(VALUE_NODE_RUNTIME_DATA, GetValueNodeRuntimeData, 0x128, 0x150);
 		// members

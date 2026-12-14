@@ -120,6 +120,7 @@ namespace RE
 		[[nodiscard]] COL_LAYER           GetCollisionLayer() const;
 		[[nodiscard]] BSGeometry*         GetFirstGeometryOfShaderType(BSShaderMaterial::Feature a_type);
 		[[nodiscard]] float               GetMass();
+		[[nodiscard]] TESObjectREFR*      GetLocalUserData() const noexcept;
 		[[nodiscard]] TESObjectREFR*      GetUserData() const;
 		void                              SetUserData(TESObjectREFR* a_ref) noexcept;
 		[[nodiscard]] bool                HasAnimation() const;

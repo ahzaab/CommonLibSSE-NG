@@ -107,9 +107,14 @@ namespace RE
 		return mass;
 	}
 
+	TESObjectREFR* NiAVObject::GetLocalUserData() const noexcept
+	{
+		return REL::RelocateMember<RE::TESObjectREFR*>(this, 0x0F8, 0x110);
+	}
+
 	TESObjectREFR* NiAVObject::GetUserData() const
 	{
-		auto* thisUserData = REL::RelocateMember<RE::TESObjectREFR*>(this, 0x0F8, 0x110);
+		auto* thisUserData = GetLocalUserData();
 		if (thisUserData) {
 			return thisUserData;
 		}
